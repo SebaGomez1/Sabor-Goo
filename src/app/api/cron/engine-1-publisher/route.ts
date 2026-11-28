@@ -1,3 +1,4 @@
+export const maxDuration = 60;
 import { renderMenuReelVideo } from '@/lib/reel-renderer';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
@@ -86,7 +87,7 @@ async function handleEngine1(req: NextRequest) {
         ? activeMenus[Math.floor(Math.random() * activeMenus.length)]
         : null);
 
-        let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, new URL(req.url).origin); renderedVideoUrl = r.videoUrl; } catch (e) { console.error(e); } }
+        let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, new URL(req.url).origin); renderedVideoUrl = r.videoUrl; } catch (e) { throw new Error("Render error: "+(e?.message||e)); } }
     const socialCaption = matchedMenu
       ? `ðŸ”¥ ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) â€” ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}
 
@@ -118,7 +119,7 @@ ${hashtags.join(' ')}`;
           videoPrompt: reel.video_prompt,
           mode: isEmergency ? 'emergency_13h' : isNightWarmup ? 'night_warmup' : 'normal',
         }),
-      }).catch(() => null);
+      });
     }
 
     await supabase
