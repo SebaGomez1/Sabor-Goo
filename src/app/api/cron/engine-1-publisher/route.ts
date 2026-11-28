@@ -141,9 +141,7 @@ ${hashtags.join(' ')}`;
     mode,
     publishedCount: reelsToPublish.length,
   });
-}
-
-  } catch (err) { return NextResponse.json({ error: String(err), stack: err instanceof Error ? err.stack : null }, { status: 500 }); }
+} catch (err) { return NextResponse.json({ error: String(err), stack: err instanceof Error ? err.stack : null }, { status: 500 }); }
 }
 
 export async function GET(req: NextRequest) {
