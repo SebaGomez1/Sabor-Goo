@@ -22,7 +22,7 @@ async function handleEngine1(req: NextRequest) {
   await new Promise((r) => setTimeout(r, jitterMs));
 
   const uyNow = getMontevideoNow();
-  const isNightWarmup = uyNow.hour >= 20 || uyNow.hour <= 6;
+  const isNightWarmup = uyNow.hour >= 2 && uyNow.hour < 11;
 
   // Verificar si estamos en Modo Emergencia (13:00 a 21:00 hs UY sin alcanzar meta diaria)
   const { count: todayOrdersCount } = await supabase
@@ -33,8 +33,8 @@ async function handleEngine1(req: NextRequest) {
 
   const isEmergency =
     settings.emergency_mode_forced ||
-    (uyNow.hour >= 13 &&
-      uyNow.hour < 21 &&
+    ((uyNow.hour >= 11 ||
+      uyNow.hour < 2) &&
       (todayOrdersCount ?? 0) < (settings.daily_order_goal || 35));
 
   const batchLimit = isEmergency ? 2 : 1;
