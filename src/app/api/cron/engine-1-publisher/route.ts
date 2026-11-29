@@ -138,7 +138,7 @@ async function runEngine1Background() {
     mode,
     publishedCount: reelsToPublish.length,
   });
-  } catch (err) { return NextResponse.json({ error: String(err), stack: err instanceof Error ? err.stack : null }, { status: 500 }); }
+  } catch (err) { const sb = getSupabaseAdmin(); await sb.from("engine_logs").insert({ engine_name: "Motor 1 - Error", mode: "error", action_summary: String(err).slice(0, 240) }); return NextResponse.json({ error: String(err) }, { status: 500 }); }
 }
 
 export async function GET(req: NextRequest) { if (!verifyCronSecret(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); waitUntil(runEngine1Background()); return NextResponse.json({ ok: true, queued: true }); }
