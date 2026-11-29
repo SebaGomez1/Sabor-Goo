@@ -106,7 +106,7 @@ ${hashtags.join(' ')}`;
         body: JSON.stringify({
           brand: 'Sabor Goo Â· ChiveterÃ­a Maldonado',
           reelId: reel.id,
-          script: reel.script_text, videoUrl: renderedVideoUrl,
+          script: reel.script_text, videoUrl: renderedVideoUrl || (matchedMenu?.image_url ? "https://sabor-goo.vercel.app"+matchedMenu.image_url : "https://sabor-goo.vercel.app/menus/hamburguesa-clasica.jpg"),
           caption: socialCaption,
           hashtags,
           productTitle: matchedMenu?.title || 'Chivito Completo',
