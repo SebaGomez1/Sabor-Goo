@@ -102,7 +102,7 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
 
           const outVideoPath = path.join(workDir, 'reel.mp4');
   const pangoFont = path.join(process.cwd(), 'public', 'fonts', 'impact.ttf');
-  const escPango = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const escPango = (s: string) => Array.from(s).map(c => /[a-zA-Z0-9 ]/.test(c) ? c : String.fromCharCode(38) + String.fromCharCode(35) + c.charCodeAt(0) + String.fromCharCode(59)).join(String());
 
   const renderOverlayPng = async (outPng: string, subMarkup?: string) => {
     const layers: any[] = [];
