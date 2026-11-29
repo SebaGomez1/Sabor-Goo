@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 // @ts-nocheck
 import fs from 'fs';
 import path from 'path';
@@ -99,34 +100,60 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     const blocks: typeof lines[] = [];
     for (let i = 0; i < lines.length; i += 3) blocks.push(lines.slice(i, i + 3));
 
-    const filters: string[] = [
-      'scale=1080:720:force_original_aspect_ratio=decrease',
-      'pad=1080:1920:(ow-iw)/2:460:color=#0B0F19',
-  ...(process.platform==="win32"?[`drawtext=fontfile='${fontFile}':text='SABOR GOO':fontcolor=#FACC15:borderw=5:bordercolor=#000000:fontsize=115:x=(w-text_w)/2:y=135`,
-`drawtext=fontfile='${fontFile}':text='MALDONADO':fontcolor=#FFFFFF:borderw=4:bordercolor=#000000:fontsize=56:x=(w-text_w)/2:y=270`,]:[]),
-    ];
+      const outVideoPath = path.join(workDir, 'reel.mp4');
+  const escXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const ffInputs: string[] = ['-y', '-loop', '1', '-i', imgPath, '-i', fullAudioPath];
+  const complex: string[] = [
+    '[0:v]scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19[v0]',
+  ];
+  let prev = 'v0';
 
-    blocks.forEach((blk, bi) => {
-      const nextBlk = blocks[bi + 1];
-      const endT = nextBlk?.[0]?.[0]?.start ?? cursor;
-      blk.forEach((lineWords, li) => {
-        const baseY = 1330 + li * 185;
-        const charW = 35;
-        const lineStr = lineWords.map((x) => x.disp).join(' ');
-        let x = Math.max(40, Math.round((1080 - lineStr.length * charW) / 2));
-        lineWords.forEach((wo, idx) => {
-          const fn = path.join(workDir, `w_${bi}_${li}_${idx}.txt`).replace(/\\/g, '/').replace(':', '\\:');
-          fs.writeFileSync(path.join(workDir, `w_${bi}_${li}_${idx}.txt`), wo.disp);
-          const col = idx % 2 === 0 ? '#FFFFFF' : '#FACC15';
-          const popEnd = (wo.start + 0.06).toFixed(3);
-        if(process.platform==="win32") filters.push(`drawtext=fontfile='${fontFile}':textfile='${fn}':fontcolor=${col}:borderw=6:bordercolor=#000000:fontsize='if(lt(t,${popEnd}),82,70)':x=${x}:y=${baseY}-ascent:enable='between(t,${wo.start.toFixed(3)},${endT.toFixed(3)})'`);
-          x += (wo.disp.length + 1) * charW;
-        });
-      });
+  const makeSvg = (blk?: typeof lines) => {
+    let body = `<text x="540" y="215" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="105" fill="#FACC15" stroke="#000" stroke-width="10" paint-order="stroke">SABOR GOO</text>`;
+    body += `<text x="540" y="295" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="52" fill="#FFFFFF" stroke="#000" stroke-width="7" paint-order="stroke">MALDONADO</text>`;
+    (blk || []).forEach((lineWords, li) => {
+      const baseY = 1360 + li * 165;
+      const tspans = lineWords
+        .map((wo, idx) => `<tspan fill="${idx % 2 === 0 ? '#FFFFFF' : '#FACC15'}">${escXml(wo.disp)}</tspan>`)
+        .join(' ');
+      body += `<text x="540" y="${baseY}" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="72" stroke="#000" stroke-width="12" paint-order="stroke">${tspans}</text>`;
     });
+    return Buffer.from(`<svg width="1080" height="1920" xmlns="http://w3.org">${body}</svg>`);
+  };
 
-    const outVideoPath = path.join(workDir, 'reel.mp4');
-    execFileSync(ffmpeg, ['-y', '-loop', '1', '-i', imgPath, '-i', fullAudioPath, '-vf', filters.join(','), '-c:v', 'libx264', '-tune', 'stillimage', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', outVideoPath]);
+  if (blocks.length === 0) {
+    const pngPath = path.join(workDir, 'ov_0.png');
+    await sharp(makeSvg()).png().toFile(pngPath);
+    ffInputs.push('-i', pngPath);
+    complex.push(`[${prev}][2:v]overlay=0:0[vout]`);
+  } else {
+    for (let bi = 0; bi < blocks.length; bi++) {
+      const blk = blocks[bi];
+      const startT = (blk[0]?.[0]?.start ?? 0).toFixed(3);
+      const endT = (blocks[bi + 1]?.[0]?.[0]?.start ?? cursor + 1).toFixed(3);
+      const pngPath = path.join(workDir, `ov_${bi}.png`);
+      await sharp(makeSvg(blk)).png().toFile(pngPath);
+      const inIdx = bi + 2;
+      const next = bi === blocks.length - 1 ? 'vout' : `v${bi + 1}`;
+      ffInputs.push('-i', pngPath);
+      complex.push(`[${prev}][${inIdx}:v]overlay=0:0:enable='between(t,${startT},${endT})'[${next}]`);
+      prev = next;
+    }
+  }
+
+  execFileSync(ffmpeg, [
+    ...ffInputs,
+    '-filter_complex', complex.join(';'),
+    '-map', '[vout]',
+    '-map', '1:a',
+    '-c:v', 'libx264',
+    '-tune', 'stillimage',
+    '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac',
+    '-b:a', '192k',
+    '-shortest',
+    outVideoPath,
+  ]);
 
     const supabase = getSupabaseAdmin();
     await supabase.storage.createBucket('reels-videos', { public: true }).catch(() => null);
