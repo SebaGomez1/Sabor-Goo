@@ -155,7 +155,7 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
       const markup = blk
         .map((lw) =>
           lw
-            .map((wo, idx) => `<span foreground="$idx % 2 === 0 ? '#FFFFFF' : '#FACC15'" size="48000" weight="bold">${escPango(wo.disp)}</span>`)
+            .map((wo, idx) => `<span foreground="${idx%2===0?'#FFFFFF':'#FACC15'}" size="48000" weight="bold">${escPango(wo.disp)}</span>`)
             .join(' ')
         )
         .join('\\n');
