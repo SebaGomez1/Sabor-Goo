@@ -1,5 +1,5 @@
 import { renderMenuReelVideo } from '@/lib/reel-renderer';
-�import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyCronSecret } from '@/lib/auth';
 import { getMontevideoNow } from '@/lib/logistics';
@@ -88,9 +88,9 @@ async function handleEngine1(req: NextRequest) {
 
         let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e: any) { return NextResponse.json({ error: e?.message || String(e) }, { status: 500 }); } }
     const socialCaption = matchedMenu
-      ? `�x� ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) � ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}
+      ? `x ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU)  ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}
 
-�x� Pedilo AL INSTANTE en nuestra web: https://sabor-goo.vercel.app/ ⬢ 25% OFF pidiendo 3 días seguidos ⬢ ¡Comida GRATIS mientras mantengas 10 referidos activos comprando con tu link (si bajás a 9, mantenés tu 25% OFF diario)!
+👉 Pedilo AL INSTANTE en nuestra web: https://vercel.app • 25% OFF pidiendo 3 días seguidos • ¡Comida GRATIS mientras mantengas 10 referidos activos comprando con tu link (si bajás a 9, mantenés tu 25% OFF diario)!
 
 ${hashtags.join(' ')}`
       : `${reel.script_text}
