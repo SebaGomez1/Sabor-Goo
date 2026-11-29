@@ -100,38 +100,80 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     const blocks: typeof lines[] = [];
     for (let i = 0; i < lines.length; i += 3) blocks.push(lines.slice(i, i + 3));
 
-        const outVideoPath = path.join(workDir, 'reel.mp4');
-  const fmtSrt = (sec: number) => {
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    const s = Math.floor(sec % 60);
-    const ms = Math.round((sec - Math.floor(sec)) * 1000);
-    const pad = (n: number, z = 2) => String(n).padStart(z, '0');
-    return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
+          const outVideoPath = path.join(workDir, 'reel.mp4');
+  const pangoFont = path.join(process.cwd(), 'public', 'fonts', 'impact.ttf');
+  const escPango = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const renderOverlayPng = async (outPng: string, subMarkup?: string) => {
+    const layers: any[] = [];
+    const topBuf = await sharp({
+      text: {
+        text: `<span foreground="#FACC15" size="68000" weight="bold">SABOR GOO</span>\n<span foreground="#FFFFFF" size="34000" weight="bold">MALDONADO</span>`,
+        fontfile: pangoFont,
+        rgba: true,
+        align: 'center',
+      },
+    }).png().toBuffer();
+    const topMeta = await sharp(topBuf).metadata();
+    layers.push({ input: topBuf, top: 140, left: Math.max(0, Math.round((1080 - (topMeta.width || 600)) / 2)) });
+
+    if (subMarkup) {
+      const subBuf = await sharp({
+        text: {
+          text: subMarkup,
+          fontfile: pangoFont,
+          rgba: true,
+          align: 'center',
+          width: 960,
+        },
+      }).png().toBuffer();
+      const subMeta = await sharp(subBuf).metadata();
+      layers.push({ input: subBuf, top: 1320, left: Math.max(0, Math.round((1080 - (subMeta.width || 800)) / 2)) });
+    }
+
+    await sharp({
+      create: { width: 1080, height: 1920, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    }).composite(layers).png().toFile(outPng);
   };
 
-    const escFonts = path.join(process.cwd(), 'public', 'fonts').replace(/\\/g, '/').replace(/:/g, '\\:');
+  const ffInputs: string[] = ['-y', '-loop', '1', '-i', imgPath, '-i', fullAudioPath];
+  const complex: string[] = [
+    '[0:v]scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19[v0]',
+  ];
+  let prev = 'v0';
 
-  let srt = `1\n00:00:00,000 --> ${fmtSrt(cursor + 2)}\n{\\an8\\fnImpact\\fs64\\b1\\c&H15CCFA&\\3c&H000000&\\bord5}SABOR GOO\\N{\\fs36\\c&HFFFFFF&\\bord4}MALDONADO\n\n`;
-  blocks.forEach((blk, bi) => {
-    const startT = blk?.[0]?.[0]?.start ?? 0;
-    const endT = blocks[bi + 1]?.[0]?.[0]?.start ?? cursor + 1;
-    const txt = blk
-      .map((lw) => lw.map((w, idx) => (idx % 2 === 1 ? `{\\c&H15CCFA&}${w.disp}{\\c&HFFFFFF&}` : w.disp)).join(' '))
-      .join('\\N');
-    srt += `${bi + 2}\n${fmtSrt(startT)} --> ${fmtSrt(endT)}\n{\\an2\\fnImpact\\fs54\\b1\\c&HFFFFFF&\\3c&H000000&\\bord5\\marginv65}${txt}\n\n`;
-  });
-
-  const srtPath = path.join(workDir, 'subs.srt');
-  fs.writeFileSync(srtPath, srt, 'utf8');
-  const escSrt = srtPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+  if (blocks.length === 0) {
+    const pngPath = path.join(workDir, 'ov_0.png');
+    await renderOverlayPng(pngPath);
+    ffInputs.push('-i', pngPath);
+    complex.push(`[$prev][2:v]overlay=0:0[vout]`);
+  } else {
+    for (let bi = 0; bi < blocks.length; bi++) {
+      const blk = blocks[bi];
+      const startT = (blk[0]?.[0]?.start ?? 0).toFixed(3);
+      const endT = (blocks[bi + 1]?.[0]?.[0]?.start ?? cursor + 1).toFixed(3);
+      const markup = blk
+        .map((lw) =>
+          lw
+            .map((wo, idx) => `<span foreground="$idx % 2 === 0 ? '#FFFFFF' : '#FACC15'" size="48000" weight="bold">${escPango(wo.disp)}</span>`)
+            .join(' ')
+        )
+        .join('\\n');
+      const pngPath = path.join(workDir, `ov_${bi}.png`);
+      await renderOverlayPng(pngPath, markup);
+      const inIdx = bi + 2;
+      const next = bi === blocks.length - 1 ? 'vout' : `v${bi + 1}`;
+      ffInputs.push('-i', pngPath);
+      complex.push(`[${prev}][${inIdx}:v]overlay=0:0:enable='between(t,${startT},${endT})'[$next]`);
+      prev = next;
+    }
+  }
 
   execFileSync(ffmpeg, [
-    '-y',
-    '-loop', '1',
-    '-i', imgPath,
-    '-i', fullAudioPath,
-    '-vf', `scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19,subtitles='${escSrt}':fontsdir='${escFonts}'`,
+    ...ffInputs,
+    '-filter_complex', complex.join(';'),
+    '-map', '[vout]',
+    '-map', '1:a',
     '-c:v', 'libx264',
     '-tune', 'stillimage',
     '-pix_fmt', 'yuv420p',
@@ -140,9 +182,8 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     '-shortest',
     outVideoPath,
   ]);
-;
 
-    const supabase = getSupabaseAdmin();
+  const supabase = getSupabaseAdmin();
     await supabase.storage.createBucket('reels-videos', { public: true }).catch(() => null);
     const fileName = `reel-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.mp4`;
     const videoBuffer = fs.readFileSync(outVideoPath);
