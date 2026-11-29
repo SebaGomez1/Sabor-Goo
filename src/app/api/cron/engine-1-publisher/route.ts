@@ -50,7 +50,7 @@ async function handleEngine1(req: NextRequest) {
   let reelsToPublish = readyReels || [];
 
   if (reelsToPublish.length === 0) {
-    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/$/, '');
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL && !process.env.NEXT_PUBLIC_APP_URL.includes('localhost') ? process.env.NEXT_PUBLIC_APP_URL : 'https://sabor-goo.vercel.app').replace(/\/$/, '');
     const secret = process.env.CRON_SECRET || '';
     const genRes = await fetch(`${baseUrl}/api/media-brain/generate`, {
       method: 'POST',
@@ -86,7 +86,7 @@ async function handleEngine1(req: NextRequest) {
         ? activeMenus[Math.floor(Math.random() * activeMenus.length)]
         : null);
 
-        let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, new URL(req.url).origin); renderedVideoUrl = r.videoUrl; } catch (e) { console.error(e); } }
+        let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e) { console.error(e); } }
     const socialCaption = matchedMenu
       ? `ðŸ”¥ ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) â€” ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}
 
