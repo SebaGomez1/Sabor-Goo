@@ -108,25 +108,19 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
   ];
   let prev = 'v0';
 
-    const fontB64 = fs.existsSync(path.join(process.cwd(), 'public/fonts/impact.ttf'))
-    ? fs.readFileSync(path.join(process.cwd(), 'public/fonts/impact.ttf')).toString('base64')
-    : '';
-
-  const makeSvg = (blk?: typeof lines) => {
-    let body = fontB64
-      ? `<defs><style>@font-face{font-family:'Imp';src:url('data:font/ttf;base64,${fontB64}');}</style></defs>`
-      : '';
-    body += `<text x="540" y="215" text-anchor="middle" font-family="Imp, sans-serif" font-size="115" fill="#FACC15" stroke="#000000" stroke-width="10" paint-order="stroke">SABOR GOO</text>`;
-    body += `<text x="540" y="295" text-anchor="middle" font-family="Imp, sans-serif" font-size="56" fill="#FFFFFF" stroke="#000000" stroke-width="7" paint-order="stroke">MALDONADO</text>`;
+      const makeSvg = (blk?: typeof lines) => {
+    let body = `<text x="540" y="215" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="105" fill="#FACC15" stroke="#000000" stroke-width="10">SABOR GOO</text>`;
+    body += `<text x="540" y="295" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="52" fill="#FFFFFF" stroke="#000000" stroke-width="7">MALDONADO</text>`;
     (blk || []).forEach((lineWords, li) => {
       const baseY = 1360 + li * 165;
       const tspans = lineWords
         .map((wo, idx) => `<tspan fill="${idx % 2 === 0 ? '#FFFFFF' : '#FACC15'}">${escXml(wo.disp)}</tspan>`)
         .join(' ');
-      body += `<text x="540" y="${baseY}" text-anchor="middle" font-family="Imp, sans-serif" font-size="76" stroke="#000000" stroke-width="12" paint-order="stroke">${tspans}</text>`;
+      body += `<text x="540" y="${baseY}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="72" stroke="#000000" stroke-width="11">${tspans}</text>`;
     });
-    return Buffer.from(`<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://w3.org" width="1080" height="1920" viewBox="0 0 1080 1920">${body}</svg>`, 'utf8');
+    return Buffer.from(`<svg xmlns="http://w3.org" width="1080" height="1920">${body}</svg>`);
   };
+
 
 
   if (blocks.length === 0) {
