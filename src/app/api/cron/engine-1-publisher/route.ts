@@ -33,8 +33,7 @@ async function handleEngine1(req: NextRequest) {
 
   const isEmergency =
     settings.emergency_mode_forced ||
-    ((uyNow.hour >= 11 ||
-      uyNow.hour < 2) &&
+    ((uyNow.hour >= 17 && uyNow.hour < 24) &&
       (todayOrdersCount ?? 0) < (settings.daily_order_goal || 35));
 
   const batchLimit = isEmergency ? 2 : 1;
