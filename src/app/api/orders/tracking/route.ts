@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
 
     if (isPaidOrCash && settings) {
       const appBaseUrl =
-        process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || 'https://vercel.app';
+        process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || 'https://sabor-goo.vercel.app';
 
       whatsappUrl = buildWhatsAppOrderUrl({
         businessWhatsapp: settings.whatsapp_number,

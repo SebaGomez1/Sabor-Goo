@@ -295,7 +295,7 @@ export async function POST(req: NextRequest) {
     }
 
     const appBaseUrl =
-      process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || 'https://vercel.app';
+      process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin || 'https://sabor-goo.vercel.app';
 
     if (isMercadoPagoRequired) { await supabase.from('orders').update({ payment_status: 'pending', order_status: 'awaiting_payment' }).eq('id', createdOrder.id);
       const mpAccessToken = process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MP_ACCESS_TOKEN;

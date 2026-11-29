@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://vercel.app').replace(
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://sabor-goo.vercel.app').replace(
     /\/$/,
     ''
   );

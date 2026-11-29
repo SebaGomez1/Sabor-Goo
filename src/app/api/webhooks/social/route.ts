@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       body?.entry?.at(0)?.messaging?.at(0)?.sender?.id ||
       'usuario_social';
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://vercel.app';
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://sabor-goo.vercel.app';
 
     if (incomingText) {
       const chatRes = await fetch(`${appUrl.replace(/\/$/, '')}/api/chat`, {

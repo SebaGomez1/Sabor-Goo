@@ -17,7 +17,7 @@ async function runEngine3(req: NextRequest) {
     return NextResponse.json({ skipped: true, reason: 'engines_disabled' });
   }
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://vercel.app').replace(/\/$/, '');
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://sabor-goo.vercel.app').replace(/\/$/, '');
 
     const schemaMenu = {
     '@context': 'https://schema.org',

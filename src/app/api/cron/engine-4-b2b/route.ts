@@ -69,7 +69,7 @@ async function runEngine4(req: NextRequest) {
       uyNow.hour < 21 &&
       (todayOrdersCount ?? 0) < (settings.daily_order_goal || 35));
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://vercel.app').replace(/\/$/, '');
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://sabor-goo.vercel.app').replace(/\/$/, '');
 
   // En modo emergencia expande a todos los clusters incluyendo toda Playa Mansa Paradas 1-25
   const selectedClusters = isEmergency13h
