@@ -72,7 +72,7 @@ async function handleEngine1(req: NextRequest) {
     '#ChivitoUruguayo',
     '#SaborGoo',
     '#MaldonadoUruguay',
-    '#PuntaDelEste',
+    ...(isEmergency ? ['#PuntaDelEste', '#PlayaMansa'] : []),
     '#DeliveryMaldonado',
     '#ChivitoAlInstante',
   ];
@@ -89,7 +89,7 @@ async function handleEngine1(req: NextRequest) {
         let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e: any) { return NextResponse.json({ error: e?.message || String(e) }, { status: 500 }); } }
     const socialCaption = matchedMenu
   ? [
-      `🔥 ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) - ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}`,
+      `🔥 ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) - ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en ${isEmergency ? 'Maldonado y Punta del Este (Playa Mansa Parada 1 a 25)' : 'Maldonado'}.'}`,
       '',
       `👉 Pedilo AL INSTANTE en nuestra web: https://sabor-goo.vercel.app - 25% OFF pidiendo 3 días seguidos - ¡Comida GRATIS mientras mantengas 10 referidos activos comprando con tu link (si bajás a 9, mantenés tu 25% OFF diario)!`,
       '',

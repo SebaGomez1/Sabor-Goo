@@ -835,7 +835,7 @@ export default function AdminPage() {
               <div>
                 <h2 className="font-black text-lg text-white">5 Motores Autónomos 24/7 + Cerebro Multimedia</h2>
                 <p className="text-xs text-slate-400">
-                  Calentamiento nocturno inmediato al encender de noche y Modo Emergencia automático de 13:00 a 21:00 hs si no se alcanza la meta ({settings.daily_order_goal} pedidos/día).
+                  Calentamiento nocturno inmediato al encender de noche y Modo Emergencia automático de 17:00 a 00:00 hs si no se alcanza la meta ({settings.daily_order_goal} pedidos/día).
                 </p>
               </div>
               <button
@@ -865,7 +865,7 @@ export default function AdminPage() {
                 <div key={log.id} className="bg-slate-950 border border-slate-800 p-3 rounded-xl">
                   <div className="flex justify-between font-bold text-amber-300">
                     <span>{log.engine_name}</span>
-                    <span className="uppercase text-[10px]">{log.mode}</span>
+                    <span className="uppercase text-[10px]">{log.mode} · {new Date(log.created_at).toLocaleString("es-UY",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} hs</span>
                   </div>
                   <p className="text-slate-300 mt-1">{log.action_summary}</p>
                 </div>
