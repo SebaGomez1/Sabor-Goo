@@ -164,7 +164,7 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
       const inIdx = bi + 2;
       const next = bi === blocks.length - 1 ? 'vout' : `v${bi + 1}`;
       ffInputs.push('-i', pngPath);
-      complex.push(`[${prev}][${inIdx}:v]overlay=0:0:enable='between(t,${startT},${endT})'[$next]`);
+      complex.push(`[${prev}][${inIdx}:v]overlay=0:0:enable='between(t,${startT},${endT})'[${next}]`);
       prev = next;
     }
   }
