@@ -88,14 +88,15 @@ async function handleEngine1(req: NextRequest) {
 
         let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e: any) { return NextResponse.json({ error: e?.message || String(e) }, { status: 500 }); } }
     const socialCaption = matchedMenu
-      `🔥 ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) - ${matchedMenu.description || "Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa."}`,
+  ? [
+      `🔥 ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) - ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}`,
+      '',
+      `👉 Pedilo AL INSTANTE en nuestra web: https://sabor-goo.vercel.app - 25% OFF pidiendo 3 días seguidos - ¡Comida GRATIS mientras mantengas 10 referidos activos comprando con tu link (si bajás a 9, mantenés tu 25% OFF diario)!`,
+      '',
+      hashtags.join(' '),
+    ].join('\n')
+  : `${reel.script_text}\n\n👉 Pedilo en https://sabor-goo.vercel.app \n${hashtags.join(' ')}`;
 
-      `👉 Pedilo AL INSTANTE en nuestra web: https://sabor-goo.vercel.app/ - 25% OFF pidiendo 3 días seguidos - ¡Comida GRATIS mientras mantengas 10 referidos activos comprando con tu link (si bajás a 9, mantenés tu 25% OFF diario)!`,
-
-${hashtags.join(' ')}`
-      : `${reel.script_text}
-
-${hashtags.join(' ')}`;
 
     // Si hay webhook/API de publicación social conectado, enviarlo con foto, precio y hashtags reales
     const socialWebhook = process.env.SOCIAL_PUBLISHER_WEBHOOK_URL;
