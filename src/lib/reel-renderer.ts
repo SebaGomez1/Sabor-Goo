@@ -102,8 +102,8 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     const filters: string[] = [
       'scale=1080:720:force_original_aspect_ratio=decrease',
       'pad=1080:1920:(ow-iw)/2:460:color=#0B0F19',
-      `drawtext=fontfile='${fontFile}':text='SABOR GOO':fontcolor=#FACC15:borderw=5:bordercolor=#000000:fontsize=115:x=(w-text_w)/2:y=135`,
-      `drawtext=fontfile='${fontFile}':text='MALDONADO':fontcolor=#FFFFFF:borderw=4:bordercolor=#000000:fontsize=56:x=(w-text_w)/2:y=270`,
+  ...(process.platform==="win32"?[`drawtext=fontfile='${fontFile}':text='SABOR GOO':fontcolor=#FACC15:borderw=5:bordercolor=#000000:fontsize=115:x=(w-text_w)/2:y=135`,
+`drawtext=fontfile='${fontFile}':text='MALDONADO':fontcolor=#FFFFFF:borderw=4:bordercolor=#000000:fontsize=56:x=(w-text_w)/2:y=270`,]:[]),
     ];
 
     blocks.forEach((blk, bi) => {
@@ -119,7 +119,7 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
           fs.writeFileSync(path.join(workDir, `w_${bi}_${li}_${idx}.txt`), wo.disp);
           const col = idx % 2 === 0 ? '#FFFFFF' : '#FACC15';
           const popEnd = (wo.start + 0.06).toFixed(3);
-          filters.push(`drawtext=fontfile='${fontFile}':textfile='${fn}':fontcolor=${col}:borderw=6:bordercolor=#000000:fontsize='if(lt(t,${popEnd}),82,70)':x=${x}:y=${baseY}-ascent:enable='between(t,${wo.start.toFixed(3)},${endT.toFixed(3)})'`);
+        if(process.platform==="win32") filters.push(`drawtext=fontfile='${fontFile}':textfile='${fn}':fontcolor=${col}:borderw=6:bordercolor=#000000:fontsize='if(lt(t,${popEnd}),82,70)':x=${x}:y=${baseY}-ascent:enable='between(t,${wo.start.toFixed(3)},${endT.toFixed(3)})'`);
           x += (wo.disp.length + 1) * charW;
         });
       });
