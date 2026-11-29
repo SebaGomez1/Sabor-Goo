@@ -1,15 +1,13 @@
+import { waitUntil } from '@vercel/functions';
+export const maxDuration = 60;
 import { renderMenuReelVideo } from '@/lib/reel-renderer';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyCronSecret } from '@/lib/auth';
 import { getMontevideoNow } from '@/lib/logistics';
 
-async function handleEngine1(req: NextRequest) {
+async function runEngine1Background() {
   try {
-  if (!verifyCronSecret(req)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
   const supabase = getSupabaseAdmin();
   const { data: settings } = await supabase.from('app_settings').select('*').eq('id', 1).single();
 
@@ -143,11 +141,5 @@ async function handleEngine1(req: NextRequest) {
   } catch (err) { return NextResponse.json({ error: String(err), stack: err instanceof Error ? err.stack : null }, { status: 500 }); }
 }
 
-export async function GET(req: NextRequest) {
-  return handleEngine1(req);
-}
-
-export async function POST(req: NextRequest) {
-  return handleEngine1(req);
-}
-
+export async function GET(req: NextRequest) { if (!verifyCronSecret(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); waitUntil(runEngine1Background()); return NextResponse.json({ ok: true, queued: true }); }
+export async function POST(req: NextRequest) { return GET(req); }
