@@ -100,54 +100,34 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     const blocks: typeof lines[] = [];
     for (let i = 0; i < lines.length; i += 3) blocks.push(lines.slice(i, i + 3));
 
-      const outVideoPath = path.join(workDir, 'reel.mp4');
-  const escXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const ffInputs: string[] = ['-y', '-loop', '1', '-i', imgPath, '-i', fullAudioPath];
-  const complex: string[] = [
-    '[0:v]scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19[v0]',
-  ];
-  let prev = 'v0';
-
-      const makeSvg = (blk?: typeof lines) => {
-    let body = `<text x="540" y="215" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="105" fill="#FACC15" stroke="#000000" stroke-width="10">SABOR GOO</text>`;
-    body += `<text x="540" y="295" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="52" fill="#FFFFFF" stroke="#000000" stroke-width="7">MALDONADO</text>`;
-    (blk || []).forEach((lineWords, li) => {
-      const baseY = 1360 + li * 165;
-      const tspans = lineWords
-        .map((wo, idx) => `<tspan fill="${idx % 2 === 0 ? '#FFFFFF' : '#FACC15'}">${escXml(wo.disp)}</tspan>`)
-        .join(' ');
-      body += `<text x="540" y="${baseY}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="72" stroke="#000000" stroke-width="11">${tspans}</text>`;
-    });
-    return Buffer.from(`<svg xmlns="http://w3.org" width="1080" height="1920">${body}</svg>`);
+        const outVideoPath = path.join(workDir, 'reel.mp4');
+  const fmtSrt = (sec: number) => {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.floor(sec % 60);
+    const ms = Math.round((sec - Math.floor(sec)) * 1000);
+    const pad = (n: number, z = 2) => String(n).padStart(z, '0');
+    return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
   };
 
+  let srt = `1\n00:00:00,000 --> ${fmtSrt(cursor + 2)}\n{\\an8\\fs52\\b1\\c&H15CCFA&\\3c&H000000&\\bord4}SABOR GOO - MALDONADO\n\n`;
+  blocks.forEach((blk, bi) => {
+    const startT = blk?.[0]?.[0]?.start ?? 0;
+    const endT = blocks[bi + 1]?.[0]?.[0]?.start ?? cursor + 1;
+    const txt = blk.map((lw) => lw.map((w) => w.disp).join(' ')).join('\\N');
+    srt += `${bi + 2}\n${fmtSrt(startT)} --> ${fmtSrt(endT)}\n{\\an2\\fs58\\b1\\c&HFFFFFF&\\3c&H000000&\\bord5}${txt}\n\n`;
+  });
 
-
-  if (blocks.length === 0) {
-    const pngPath = path.join(workDir, 'ov_0.png');
-    await sharp(makeSvg()).png().toFile(pngPath);
-    ffInputs.push('-i', pngPath);
-    complex.push(`[${prev}][2:v]overlay=0:0[vout]`);
-  } else {
-    for (let bi = 0; bi < blocks.length; bi++) {
-      const blk = blocks[bi];
-      const startT = (blk[0]?.[0]?.start ?? 0).toFixed(3);
-      const endT = (blocks[bi + 1]?.[0]?.[0]?.start ?? cursor + 1).toFixed(3);
-      const pngPath = path.join(workDir, `ov_${bi}.png`);
-      await sharp(makeSvg(blk)).png().toFile(pngPath);
-      const inIdx = bi + 2;
-      const next = bi === blocks.length - 1 ? 'vout' : `v${bi + 1}`;
-      ffInputs.push('-i', pngPath);
-      complex.push(`[${prev}][${inIdx}:v]overlay=0:0:enable='between(t,${startT},${endT})'[${next}]`);
-      prev = next;
-    }
-  }
+  const srtPath = path.join(workDir, 'subs.srt');
+  fs.writeFileSync(srtPath, srt, 'utf8');
+  const escSrt = srtPath.replace(/\\/g, '/').replace(/:/g, '\\:');
 
   execFileSync(ffmpeg, [
-    ...ffInputs,
-    '-filter_complex', complex.join(';'),
-    '-map', '[vout]',
-    '-map', '1:a',
+    '-y',
+    '-loop', '1',
+    '-i', imgPath,
+    '-i', fullAudioPath,
+    '-vf', `scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19,subtitles='${escSrt}'`,
     '-c:v', 'libx264',
     '-tune', 'stillimage',
     '-pix_fmt', 'yuv420p',
@@ -156,6 +136,7 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     '-shortest',
     outVideoPath,
   ]);
+;
 
     const supabase = getSupabaseAdmin();
     await supabase.storage.createBucket('reels-videos', { public: true }).catch(() => null);
