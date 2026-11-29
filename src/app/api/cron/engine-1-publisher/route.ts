@@ -86,7 +86,7 @@ async function handleEngine1(req: NextRequest) {
         ? activeMenus[Math.floor(Math.random() * activeMenus.length)]
         : null);
 
-        let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e) { console.error(e); } }
+        let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e: any) { return NextResponse.json({ error: e?.message || String(e) }, { status: 500 }); } }
     const socialCaption = matchedMenu
       ? `ðŸ”¥ ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) â€” ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en Maldonado y Playa Mansa.'}
 
