@@ -110,12 +110,16 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
   };
 
-  let srt = `1\n00:00:00,000 --> ${fmtSrt(cursor + 2)}\n{\\an8\\fs52\\b1\\c&H15CCFA&\\3c&H000000&\\bord4}SABOR GOO - MALDONADO\n\n`;
+    const escFonts = path.join(process.cwd(), 'public', 'fonts').replace(/\\/g, '/').replace(/:/g, '\\:');
+
+  let srt = `1\n00:00:00,000 --> ${fmtSrt(cursor + 2)}\n{\\an8\\fnImpact\\fs64\\b1\\c&H15CCFA&\\3c&H000000&\\bord5}SABOR GOO\\N{\\fs36\\c&HFFFFFF&\\bord4}MALDONADO\n\n`;
   blocks.forEach((blk, bi) => {
     const startT = blk?.[0]?.[0]?.start ?? 0;
     const endT = blocks[bi + 1]?.[0]?.[0]?.start ?? cursor + 1;
-    const txt = blk.map((lw) => lw.map((w) => w.disp).join(' ')).join('\\N');
-    srt += `${bi + 2}\n${fmtSrt(startT)} --> ${fmtSrt(endT)}\n{\\an2\\fs58\\b1\\c&HFFFFFF&\\3c&H000000&\\bord5}${txt}\n\n`;
+    const txt = blk
+      .map((lw) => lw.map((w, idx) => (idx % 2 === 1 ? `{\\c&H15CCFA&}${w.disp}{\\c&HFFFFFF&}` : w.disp)).join(' '))
+      .join('\\N');
+    srt += `${bi + 2}\n${fmtSrt(startT)} --> ${fmtSrt(endT)}\n{\\an2\\fnImpact\\fs54\\b1\\c&HFFFFFF&\\3c&H000000&\\bord5\\marginv65}${txt}\n\n`;
   });
 
   const srtPath = path.join(workDir, 'subs.srt');
@@ -127,7 +131,7 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     '-loop', '1',
     '-i', imgPath,
     '-i', fullAudioPath,
-    '-vf', `scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19,subtitles='${escSrt}'`,
+    '-vf', `scale=1080:720:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:460:color=#0B0F19,subtitles='${escSrt}':fontsdir='${escFonts}'`,
     '-c:v', 'libx264',
     '-tune', 'stillimage',
     '-pix_fmt', 'yuv420p',
