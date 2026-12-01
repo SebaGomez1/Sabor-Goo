@@ -16,17 +16,18 @@ export interface MenuForReel {
   image_url?: string | null;
 }
 
-function buildDynamicHook(title: string): string {
+function buildDynamicHook(title: string, isEmergency = false): string {
   const t = title.toLowerCase();
-  if (t.includes('chivito')) return '¿Tenés ganas de un buen chivito el día de hoy?';
-  if (t.includes('pizza') || t.includes('muzza') || t.includes('fugazzeta')) return '¿Tenés ganas de una buena pizza el día de hoy?';
-  if (t.includes('hamburguesa') || t.includes('burger')) return '¿Tenés ganas de una buena hamburguesa el día de hoy?';
-  if (t.includes('milanesa') || t.includes('napolitana')) return '¿Tenés ganas de una buena milanesa el día de hoy?';
-  if (t.includes('empanada')) return '¿Tenés ganas de unas buenas empanadas el día de hoy?';
-  return '¿Tenés ganas de comer algo bien rico el día de hoy?';
+  const loc = isEmergency ? " y estas en Maldonado o Punta del Este?" : " y estas en Maldonado?";
+  if (t.includes("chivito")) return "Tenes ganas de un buen chivito el dia de hoy" + loc;
+  if (t.includes("pizza") || t.includes("muzza") || t.includes("fugazzeta")) return "Tenes ganas de una buena pizza el dia de hoy" + loc;
+  if (t.includes("hamburguesa") || t.includes("burger")) return "Tenes ganas de una buena hamburguesa el dia de hoy" + loc;
+  if (t.includes("milanesa") || t.includes("napolitana")) return "Tenes ganas de una buena milanesa el dia de hoy" + loc;
+  if (t.includes("empanada")) return "Tenes ganas de unas buenas empanadas el dia de hoy" + loc;
+  return "Tenes ganas de comer algo bien rico el dia de hoy" + loc;
 }
 
-export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string): Promise<{ videoUrl: string; scriptText: string }> {
+export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string, isEmergency = false): Promise<{ videoUrl: string; scriptText: string }> {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sabor-reel-'));
   try {
     const rawImg = menu.image_url || '/menus/chivito-pan.jpg';
@@ -40,12 +41,12 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string)
     const descSents = cleanDesc.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
     const priceStr = menu.price_uyu ? String(menu.price_uyu) : '';
     const sents = [
-      buildDynamicHook(menu.title),
+      buildDynamicHook(menu.title, isEmergency),
       'Mirá esto.',
       `En Sabor Goo, te traemos ${menu.title}:`,
       ...descSents,
       ...(priceStr ? [`Por solo ${priceStr} pesos.`] : []),
-      '¡Entrá ya a nuestra web y pedilo ahora!',
+      "Toca el enlace de WhatsApp en la descripcion para pedir directo, o comenta la palabra PEDIR y te cae el link en automatico y al instante por privado.",
     ];
     const scriptText = sents.join(' ');
     const ffmpeg = ffmpegPath || 'ffmpeg';

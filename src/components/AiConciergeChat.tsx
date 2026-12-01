@@ -62,7 +62,7 @@ export default function AiConciergeChat() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className="fixed bottom-4 right-4 z-50 flex items-end gap-2">
       {open ? (
         <div className="w-[340px] sm:w-[380px] bg-slate-900 border border-orange-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[500px]">
           <div className="bg-gradient-to-r from-orange-600 to-amber-600 px-4 py-3 flex items-center justify-between text-white">
@@ -93,10 +93,13 @@ export default function AiConciergeChat() {
           </form>
         </div>
       ) : (
+        <>
+        <a href={"https://wa.me" + encodeURIComponent("Hola Sabor Goo! Tengo una consulta antes de pedir (Captado en Web Sabor Goo)")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-3.5 rounded-full shadow-xl shadow-emerald-950/50 transition"><span className="text-sm">WhatsApp</span></a>
         <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-2 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold px-4 py-3.5 rounded-full shadow-xl shadow-orange-950/50 transition">
           <MessageCircle className="w-5 h-5" />
           <span className="text-sm">Chat Sabor Goo</span>
         </button>
+        </>
       )}
     </div>
   );

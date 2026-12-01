@@ -84,15 +84,17 @@ async function runEngine1Background() {
         : null);
 
         let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e: any) { return NextResponse.json({ error: e?.message || String(e) }, { status: 500 }); } }
+    const waLink = "https://wa.me" + encodeURIComponent("Hola Sabor Goo! Quiero pedir " + (matchedMenu?.title || "un plato") + " (Captado en Redes)");
     const socialCaption = matchedMenu
-  ? [
-      `🔥 ${matchedMenu.title} ($${matchedMenu.price_uyu} UYU) - ${matchedMenu.description || 'Hecho al momento y directo a tu puerta en ${isEmergency ? "Maldonado y Punta del Este (Playa Mansa Parada 1 a 25)" : "Maldonado"}.'}`,
-      '',
-      `👉 Pedilo AL INSTANTE en nuestra web: https://sabor-goo.vercel.app - 25% OFF pidiendo 3 días seguidos - ¡Comida GRATIS mientras mantengas 10 referidos activos comprando con tu link (si bajás a 9, mantenés tu 25% OFF diario)!`,
-      '',
-      hashtags.join(' '),
-    ].join('\n')
-  : `${reel.script_text}\n\n👉 Pedilo en https://sabor-goo.vercel.app \n${hashtags.join(' ')}`;
+      ? [
+          matchedMenu.title + " ($" + matchedMenu.price_uyu + " UYU) - " + (matchedMenu.description || "Hecho al momento y directo a tu puerta en " + (isEmergency ? "Maldonado y Punta del Este" : "Maldonado") + "."),
+          "",
+          "Pedilo directo por WhatsApp tocando aca: " + waLink,
+          "Comenta PEDIR y te llega el enlace directo a nuestro WhatsApp en automatico y al instante por privado.",
+          "",
+          hashtags.join(" "),
+        ].join("\n")
+      : reel.script_text + "\n\nPedilo directo por WhatsApp: " + waLink + "\nComenta PEDIR y te llega el link al instante por privado.\n\n" + hashtags.join(" ");
 
 
     // Si hay webhook/API de publicación social conectado, enviarlo con foto, precio y hashtags reales
