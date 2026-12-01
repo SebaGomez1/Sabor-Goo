@@ -46,18 +46,18 @@ async function runEngine1Background() {
 
   let reelsToPublish = readyReels || [];
 
-  if (reelsToPublish.length === 0) {
-    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL && !process.env.NEXT_PUBLIC_APP_URL.includes('localhost') ? process.env.NEXT_PUBLIC_APP_URL : 'https://sabor-goo.vercel.app').replace(/\/$/, '');
+  while (reelsToPublish.length < batchLimit) {
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL && !process.env.NEXT_PUBLIC_APP_URL.includes('localhost')) ? process.env.NEXT_PUBLIC_APP_URL : 'https://vercel.app';
     const secret = process.env.CRON_SECRET || '';
     const genRes = await fetch(`${baseUrl}/api/media-brain/generate`, {
       method: 'POST',
       headers: { 'x-cron-secret': secret, 'Content-Type': 'application/json' },
       body: JSON.stringify({}),
     });
-    if (genRes.ok) {
-      const genData = await genRes.json();
-      if (genData.reel) reelsToPublish = [genData.reel];
-    }
+    if (!genRes.ok) break;
+    const genData = await genRes.json();
+    if (genData.reel) reelsToPublish.push(genData.reel);
+    else break;
   }
   const { data: activeMenus } = await supabase
     .from('menus')
@@ -106,7 +106,7 @@ async function runEngine1Background() {
         body: JSON.stringify({
           brand: 'Sabor Goo · Chivetería Maldonado',
           reelId: reel.id,
-          script: reel.script_text, videoUrl: renderedVideoUrl || (matchedMenu?.image_url ? "https://sabor-goo.vercel.app"+matchedMenu.image_url : "https://sabor-goo.vercel.app/menus/hamburguesa-clasica.jpg"),
+          script: reel.script_text, videoUrl: renderedVideoUrl || (matchedMenu?.image_url ? "https://sabor-goo.vercel.app"+matchedMenu.image_url : "https://vercel.appmenus/hamburguesa-clasica.jpg"),
           caption: socialCaption,
           hashtags,
           productTitle: matchedMenu?.title || 'Chivito Completo',
