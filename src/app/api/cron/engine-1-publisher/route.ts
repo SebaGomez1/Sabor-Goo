@@ -84,7 +84,7 @@ async function runEngine1Background() {
         : null);
 
         let renderedVideoUrl = ""; if (matchedMenu) { try { const r = await renderMenuReelVideo(matchedMenu, 'https://sabor-goo.vercel.app'); renderedVideoUrl = r.videoUrl; } catch (e: any) { return NextResponse.json({ error: e?.message || String(e) }, { status: 500 }); } }
-    const waLink = "https://wa.me" + encodeURIComponent("Hola Sabor Goo! Quiero pedir " + (matchedMenu?.title || "un plato") + " (Captado en Redes)");
+    const waLink = "https://wa.me/59894820820?text=" + encodeURIComponent("Hola Sabor Goo! Quiero pedir " + (matchedMenu?.title || "un plato") + " (Captado en Redes)");
     const socialCaption = matchedMenu
       ? [
           matchedMenu.title + " ($" + matchedMenu.price_uyu + " UYU) - " + (matchedMenu.description || "Hecho al momento y directo a tu puerta en " + (isEmergency ? "Maldonado y Punta del Este" : "Maldonado") + "."),
