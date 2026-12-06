@@ -17,12 +17,12 @@ export async function POST(req: NextRequest) {
         const commentId = val?.comment_id;
         const msgText = String(val?.message || '').toUpperCase();
         if (!commentId || !msgText.includes('PEDIR') || !token) continue;
-        const waUrl = 'https://wa.me/59894820820?text=' + encodeURIComponent('Hola Sabor Goo! Quiero hacer un pedido (Captado en Facebook)');
+        const waUrl = 'https://wa.me/59892202882?text=' + encodeURIComponent('Hola Sabor Goo! Quiero hacer un pedido (Captado en Facebook)');
         const reply = 'Hola! Toca aca para pedir al instante por WhatsApp: ' + waUrl;
-        await fetch('https://graph.facebook.com/v21.0/' + commentId + '/comments', {
+        await fetch('https://graph.facebook.com/v21.0/me/messages', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: reply }),
+          body: JSON.stringify({ recipient: { comment_id: commentId }, message: { text: reply } }),
         });
       }
     }
@@ -31,3 +31,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: String(err) }, { status: 200 });
   }
 }
+

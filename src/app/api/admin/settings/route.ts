@@ -195,3 +195,4 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Error actualizando configuración.' }, { status: 500 });
   }
 }
+

@@ -79,3 +79,4 @@ export function buildWhatsAppOrderUrl(input: WhatsAppOrderMessageInput): string 
   const encodedMessage = encodeURIComponent(lines.join('\n'));
   return `https://wa.me/${cleanStorePhone}?text=${encodedMessage}`;
 }
+

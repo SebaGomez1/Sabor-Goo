@@ -104,3 +104,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Error actualizando GPS.' }, { status: 500 });
   }
 }
+

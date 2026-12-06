@@ -136,3 +136,4 @@ export interface GeoValidationResult {
   distanceFromStoreKm: number;
   reason?: string;
 }
+

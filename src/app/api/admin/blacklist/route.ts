@@ -86,3 +86,4 @@ export async function PATCH(req: NextRequest) {
   await supabase.from('blacklist').update({ is_blocked }).eq('id', id);
   return NextResponse.json({ updated: true });
 }
+

@@ -10,3 +10,4 @@ export async function GET(req: NextRequest) {
  const o = Array.isArray(data) ? data : null;
  return NextResponse.json({ active: Boolean(o), order: o });
 }
+

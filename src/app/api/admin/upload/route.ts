@@ -38,3 +38,4 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ url: sb.storage.from('menus').getPublicUrl(path).data.publicUrl });
   } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 500 }); }
 }
+

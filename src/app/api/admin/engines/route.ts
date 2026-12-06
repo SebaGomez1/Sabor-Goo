@@ -83,3 +83,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Error controlando motores.' }, { status: 500 });
   }
 }
+

@@ -66,3 +66,4 @@ export async function sendPushToAllAdmins(payload: PushNotificationPayload): Pro
   const { data: subs } = await supabase.from('push_subscriptions').select('*').not('admin_id', 'is', null);
   return dispatchSubscriptions(subs || [], payload);
 }
+

@@ -194,3 +194,4 @@ export async function renderMenuReelVideo(menu: MenuForReel, appBaseUrl: string,
     return { videoUrl: pub.publicUrl, scriptText };
   } finally { fs.rmSync(workDir, { recursive: true, force: true }); }
 }
+

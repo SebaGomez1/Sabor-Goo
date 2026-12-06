@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
       for (const ch of e?.changes || []) {
         const val = ch?.value;
         if (ch?.field !== 'comments' || !val?.id || !String(val?.text || '').toUpperCase().includes('PEDIR') || !token || !igId) continue;
-        const msg = 'Hola! Pedi al instante en nuestro WhatsApp: https://wa.me/59894820820?text=' + encodeURIComponent('Hola Sabor Goo! Quiero hacer un pedido (Captado en DM Instagram)');
+        const msg = 'Hola! Pedi al instante en nuestro WhatsApp: https://wa.me/59892202882?text=' + encodeURIComponent('Hola Sabor Goo! Quiero hacer un pedido (Captado en DM Instagram)');
         await fetch('https://graph.facebook.com/v21.0/' + igId + '/messages', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ recipient: { comment_id: val.id }, message: { text: msg } }) });
       }
     }
@@ -24,3 +24,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: String(err) }, { status: 200 });
   }
 }
+

@@ -94,7 +94,7 @@ export default function AiConciergeChat() {
         </div>
       ) : (
         <>
-        <a href={"https://wa.me/59894820820?text=" + encodeURIComponent("Hola Sabor Goo! Tengo una consulta antes de pedir (Captado en Web Sabor Goo)")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-3.5 rounded-full shadow-xl shadow-emerald-950/50 transition"><span className="text-sm">WhatsApp</span></a>
+        <a href={"https://wa.me/59892202882?text=" + encodeURIComponent("Hola Sabor Goo! Tengo una consulta antes de pedir (Captado en Web Sabor Goo)")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-3.5 rounded-full shadow-xl shadow-emerald-950/50 transition"><span className="text-sm">WhatsApp</span></a>
         <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-2 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold px-4 py-3.5 rounded-full shadow-xl shadow-orange-950/50 transition">
           <MessageCircle className="w-5 h-5" />
           <span className="text-sm">Chat Sabor Goo</span>
@@ -104,3 +104,4 @@ export default function AiConciergeChat() {
     </div>
   );
 }
+

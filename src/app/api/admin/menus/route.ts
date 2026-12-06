@@ -101,3 +101,4 @@ export async function DELETE(req: NextRequest) {
   await supabase.from('menus').delete().eq('id', id);
   return NextResponse.json({ deleted: true });
 }
+

@@ -42,3 +42,4 @@ export async function GET(req: NextRequest) {
     return new NextResponse(buf, { headers: { 'Content-Type': 'audio/mpeg' } });
   } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
 }
+
