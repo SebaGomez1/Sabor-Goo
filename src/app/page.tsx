@@ -253,14 +253,14 @@ export default function HomePage() {
           </div>
           {totalDishesCount > 0 && <div className="px-4 py-2 rounded-2xl bg-slate-900 border border-orange-500/40 text-xs font-bold text-orange-300">Carrito: {totalDishesCount} {totalDishesCount === 1 ? 'plato' : 'platos'} · ${subtotalUyu} UYU</div>}
         </div>
-        <div className="grid md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-3 gap-3 md:gap-5">
           {menus.map((item) => {
             const inCartQty = getMenuTotalInCart(item.id);
             const outOfStock = item.daily_stock <= 0;
             return (
               <div key={item.id} onClick={() => openProductModal(item)} className="group cursor-pointer rounded-3xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 overflow-hidden flex flex-col justify-between transition shadow-lg">
                 <div>
-                  <div className="relative h-52 bg-slate-800 overflow-hidden">
+                  <div className="relative aspect-[896/1200] bg-slate-800 overflow-hidden">
                     <img src={item.image_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                     <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-orange-300 text-[10px] font-bold">{item.abundance_badge}</span>
                     <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-black ${outOfStock ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'}`}>{outOfStock ? 'AGOTADO HOY' : 'Stock: ' + item.daily_stock}</span>
@@ -351,4 +351,5 @@ export default function HomePage() {
     </main>
   );
 }
+
 
