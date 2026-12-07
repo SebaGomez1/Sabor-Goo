@@ -253,7 +253,8 @@ export default function HomePage() {
           </div>
           {totalDishesCount > 0 && <div className="px-4 py-2 rounded-2xl bg-slate-900 border border-orange-500/40 text-xs font-bold text-orange-300">Carrito: {totalDishesCount} {totalDishesCount === 1 ? 'plato' : 'platos'} · ${subtotalUyu} UYU</div>}
         </div>
-        <div className="grid grid-cols-3 gap-2 md:gap-5">
+        <div className="\
+$t>
           {menus.map((item) => {
             const inCartQty = getMenuTotalInCart(item.id);
             const outOfStock = item.daily_stock <= 0;
@@ -263,12 +264,12 @@ export default function HomePage() {
                   <div className="relative aspect-square bg-slate-800 overflow-hidden">
                     <img src={item.image_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                     <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-orange-300 text-[10px] font-bold">{item.abundance_badge}</span>
-                    <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-black ${outOfStock ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'}`}>{outOfStock ? 'AGOTADO HOY' : 'Stock: ' + item.daily_stock}</span>
+                    <span className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-[8px] md:top-3 md:right-3 md:px-2.5 md:py-1 md:rounded-lg md:text-[10px] font-black ${outOfStock ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'}`}>{outOfStock ? 'AGOTADO HOY' : 'Stock: ' + item.daily_stock}</span>
                     {inCartQty > 0 && <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-orange-500 text-slate-950 font-black text-xs shadow-lg">{inCartQty} en carrito</span>}
                   </div>
                   <div className="p-2 md:p-5 space-y-1 md:space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-black text-white text-xs md:text-lg leading-tight line-clamp-2 group-hover:text-orange-400 transition">{item.title}</h4>
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-0.5 md:gap-2">
+                      <h4 className="font-black text-white text-xs md:text-lg leading-tight line-clamp-2 text-[11px] md:text-lg group-hover:text-orange-400 transition">{item.title}</h4>
                       <span className="font-black text-orange-400 text-xs md:text-lg shrink-0">${item.price_uyu}</span>
                     </div>
                     <p className="hidden md:block text-xs text-slate-300 leading-relaxed">{item.description}</p>
@@ -351,6 +352,8 @@ export default function HomePage() {
     </main>
   );
 }
+
+
 
 
 
