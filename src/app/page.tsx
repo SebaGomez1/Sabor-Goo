@@ -54,11 +54,6 @@ const FREE_CONDIMENTS = ['Lechuga','Tomate','Mayonesa','Mostaza','Ketchup','Pica
 const PAID_EXTRAS = [{name:'Extra de Muzza',price:80},{name:'Doble Carne',price:140}];
 
 const LAUNCH_CATALOG: MenuItem[] = [
-  { id: 'chivito-pan-1', day_of_week: 1, day_label: 'Chivitería', title: 'Chivito al pan para 1', description: 'Carne nalga de ternera, jamón, lechuga, tomate, panceta, huevo frito y aderezos. Incluye papas fritas.', abundance_badge: 'Hecho al instante', category: 'menu_diario', price_uyu: 620, ingredient_cost_uyu: 0, image_url: '/menus/chivito-pan.jpg', daily_stock: 99, is_active: true },
-  { id: 'chivito-plato-1', day_of_week: 1, day_label: 'Chivitería', title: 'Chivito al plato para 1', description: 'Carne de nalga de ternera, lechuga, tomate, jamón, panceta, huevo frito, muzzarella, papas fritas, mixta y rusa.', abundance_badge: 'Hecho al instante', category: 'menu_diario', price_uyu: 790, ingredient_cost_uyu: 0, image_url: '/menus/chivito-plato.jpg', daily_stock: 99, is_active: true },
-  { id: 'hamburguesa-especial-1', day_of_week: 1, day_label: 'Hamburguesas', title: 'Hamburguesa especial de carne picada', description: 'Carne picada, lechuga, tomate, jamón, queso muzza, huevo frito, panceta, con fritas.', abundance_badge: 'Hecho al instante', category: 'hamburguesa', price_uyu: 380, ingredient_cost_uyu: 0, image_url: '/menus/hamburguesa-especial.jpg', daily_stock: 99, is_active: true },
-  { id: 'napolitana-1', day_of_week: 1, day_label: 'Minutas', title: 'Napolitana para 1', description: 'Milanesa de carne al plato, salsa, muzza, jamón, huevo frito y guarnición.', abundance_badge: 'Hecho al instante', category: 'menu_diario', price_uyu: 720, ingredient_cost_uyu: 0, image_url: '/menus/napolitana.jpg', daily_stock: 99, is_active: true },
-  { id: 'hamburguesa-clasica-1', day_of_week: 1, day_label: 'Hamburguesas', title: 'Hamburguesa común de carne picada', description: 'Carne picada, lechuga, tomate, huevo duro y aderezos.', abundance_badge: 'Hecho al instante', category: 'hamburguesa', price_uyu: 280, ingredient_cost_uyu: 0, image_url: '/menus/hamburguesa-clasica.jpg', daily_stock: 99, is_active: true },
 ];
 
 export default function HomePage() {
@@ -253,9 +248,9 @@ export default function HomePage() {
           </div>
           {totalDishesCount > 0 && <div className="px-4 py-2 rounded-2xl bg-slate-900 border border-orange-500/40 text-xs font-bold text-orange-300">Carrito: {totalDishesCount} {totalDishesCount === 1 ? 'plato' : 'platos'} · ${subtotalUyu} UYU</div>}
         </div>
-        <div className="\
-$t>
-          {menus.map((item) => {
+        <div className="grid grid-cols-3 gap-2 md:gap-5">
+          <p className='col-span-3 text-center text-xs md:text-sm font-bold text-orange-400'>Porciones bien servidas &quot;Sin Escatimar&quot;</p>
+{menus.map((item) => {
             const inCartQty = getMenuTotalInCart(item.id);
             const outOfStock = item.daily_stock <= 0;
             return (
@@ -263,7 +258,6 @@ $t>
                 <div>
                   <div className="relative aspect-square bg-slate-800 overflow-hidden">
                     <img src={item.image_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-orange-300 text-[10px] font-bold">{item.abundance_badge}</span>
                     <span className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-[8px] md:top-3 md:right-3 md:px-2.5 md:py-1 md:rounded-lg md:text-[10px] font-black ${outOfStock ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'}`}>{outOfStock ? 'AGOTADO HOY' : 'Stock: ' + item.daily_stock}</span>
                     {inCartQty > 0 && <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-orange-500 text-slate-950 font-black text-xs shadow-lg">{inCartQty} en carrito</span>}
                   </div>
