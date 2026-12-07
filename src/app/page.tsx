@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
@@ -253,30 +253,30 @@ export default function HomePage() {
           </div>
           {totalDishesCount > 0 && <div className="px-4 py-2 rounded-2xl bg-slate-900 border border-orange-500/40 text-xs font-bold text-orange-300">Carrito: {totalDishesCount} {totalDishesCount === 1 ? 'plato' : 'platos'} · ${subtotalUyu} UYU</div>}
         </div>
-        <div className="grid grid-cols-3 gap-3 md:gap-5">
+        <div className="grid grid-cols-3 gap-2 md:gap-5">
           {menus.map((item) => {
             const inCartQty = getMenuTotalInCart(item.id);
             const outOfStock = item.daily_stock <= 0;
             return (
-              <div key={item.id} onClick={() => openProductModal(item)} className="group cursor-pointer rounded-3xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 overflow-hidden flex flex-col justify-between transition shadow-lg">
+              <div key={item.id} onClick={() => openProductModal(item)} className="group cursor-pointer rounded-2xl md:rounded-3xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 overflow-hidden flex flex-col justify-between transition shadow-lg">
                 <div>
-                  <div className="relative aspect-[896/1200] bg-slate-800 overflow-hidden">
+                  <div className="relative aspect-square bg-slate-800 overflow-hidden">
                     <img src={item.image_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                     <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-orange-300 text-[10px] font-bold">{item.abundance_badge}</span>
                     <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-black ${outOfStock ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'}`}>{outOfStock ? 'AGOTADO HOY' : 'Stock: ' + item.daily_stock}</span>
                     {inCartQty > 0 && <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-orange-500 text-slate-950 font-black text-xs shadow-lg">{inCartQty} en carrito</span>}
                   </div>
-                  <div className="p-5 space-y-2">
+                  <div className="p-2 md:p-5 space-y-1 md:space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-black text-white text-lg leading-snug group-hover:text-orange-400 transition">{item.title}</h4>
-                      <span className="font-black text-orange-400 text-lg shrink-0">${item.price_uyu}</span>
+                      <h4 className="font-black text-white text-xs md:text-lg leading-tight line-clamp-2 group-hover:text-orange-400 transition">{item.title}</h4>
+                      <span className="font-black text-orange-400 text-xs md:text-lg shrink-0">${item.price_uyu}</span>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.description}</p>
+                    <p className="hidden md:block text-xs text-slate-300 leading-relaxed">{item.description}</p>
                   </div>
                 </div>
-                <div className="px-5 pb-5">
-                  <button type="button" disabled={outOfStock} onClick={(e) => { e.stopPropagation(); openProductModal(item); }} className="w-full py-3 rounded-2xl bg-orange-500 hover:bg-orange-400 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs transition flex items-center justify-center gap-2">
-                    <Plus className="w-4 h-4" />{outOfStock ? 'Sin stock por hoy' : 'Elegir gustos y agregar'}
+                <div className="px-2 pb-2 md:px-5 md:pb-5">
+                  <button type="button" disabled={outOfStock} onClick={(e) => { e.stopPropagation(); openProductModal(item); }} className="w-full py-1.5 md:py-3 rounded-xl md:rounded-2xl text-[11px] md:text-base bg-orange-500 hover:bg-orange-400 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xs transition flex items-center justify-center gap-2">
+                    <Plus className="w-4 h-4" />{outOfStock ? 'Sin stock por hoy' : 'Pedir'}
                   </button>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-6xl mx-auto px-4 py-6">
-        <div className="rounded-3xl bg-slate-900 border border-slate-800 p-6 md:p-8 space-y-6">
+        <div className="rounded-2xl md:rounded-3xl bg-slate-900 border border-slate-800 p-6 md:p-8 space-y-6">
           <div>
             <span className="text-xs font-black uppercase tracking-wider text-orange-400">Paso a paso y beneficios exclusivos</span>
             <h3 className="text-2xl font-black text-white mt-1">¿Cómo funciona Sabor Goo y cómo comer GRATIS todos los días?</h3>
@@ -309,7 +309,7 @@ export default function HomePage() {
 
       {selectedProduct && (
         <div onClick={() => setSelectedProduct(null)} className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl my-auto">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl rounded-2xl md:rounded-3xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl my-auto">
             <div className="relative h-64 sm:h-72 bg-slate-800">
               <img src={selectedProduct.image_url} alt={selectedProduct.title} className="w-full h-full object-cover" />
               <button type="button" onClick={() => setSelectedProduct(null)} className="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-950/85 hover:bg-slate-900 text-white flex items-center justify-center border border-slate-700"><X className="w-5 h-5" /></button>
@@ -347,9 +347,10 @@ export default function HomePage() {
           </div>
         </div>
       )}
-      <AiConciergeChat />{totalDishesCount>0&&(<button type='button' onClick={()=>setCartOpen(true)} className='fixed bottom-24 right-5 z-50 animate-bounce flex items-center gap-3 px-5 py-3.5 rounded-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-black shadow-2xl'><ShoppingBag className='w-5 h-5'/><span className='px-2 py-0.5 rounded-full bg-slate-950 text-orange-400 text-xs'>{totalDishesCount}</span><span>Ver Carrito · ${estimatedTotalUyu}</span></button>)}{cartOpen&&(<div className='fixed inset-0 z-50 bg-slate-950/90 p-4 flex items-center justify-center'><div className='w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700 p-6 space-y-4 max-h-[85vh] overflow-y-auto'><div className='flex justify-between items-center'><h3 className='text-xl font-black text-white'>Tu Comanda ({totalDishesCount})</h3><button onClick={()=>setCartOpen(false)} className='text-slate-400'>✕</button></div>{smartCart.map(it=>(<div key={it.cartKey} className='p-3 rounded-2xl bg-slate-950 border border-slate-800 flex justify-between gap-2'><div><p className='font-bold text-white'>{it.qty}x {it.menu.title}</p><p className='text-xs text-slate-400'>{[it.protein,...(it.condiments||[]),...(it.extras||[])].filter(Boolean).join(' · ')||'Clásico'}</p><p className='text-xs font-black text-orange-400'>${it.unitTotalUyu*it.qty} UYU</p></div><div className='flex items-center gap-1'><button onClick={()=>updateCartLineQty(it.cartKey,-1)} className='px-2.5 py-1 rounded bg-slate-800 text-white'>-</button><button onClick={()=>updateCartLineQty(it.cartKey,1)} className='px-2.5 py-1 rounded bg-orange-500 text-slate-950 font-black'>+</button></div></div>))}<div className='border-t border-slate-800 pt-3 flex items-center justify-between font-black text-white'><span>Total Comanda:</span><span className='text-orange-400 text-lg'>${estimatedTotalUyu} UYU</span></div><button type='button' onClick={()=>{localStorage.setItem('sabor_goo_cart',JSON.stringify(smartCart.map(x=>({menu_id:x.menu.id,id:x.menu.id,title:x.menu.title,qty:x.qty,unit_price:x.unitTotalUyu,price_uyu:x.unitTotalUyu,protein:x.protein,condiments:x.condiments,extras:x.extras}))));window.location.href='/checkout';}} className='w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black'>Continuar con el pedido →</button></div></div>)}
+      <AiConciergeChat />{totalDishesCount>0&&(<button type='button' onClick={()=>setCartOpen(true)} className='fixed bottom-24 right-5 z-50 animate-bounce flex items-center gap-3 px-5 py-3.5 rounded-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-black shadow-2xl'><ShoppingBag className='w-5 h-5'/><span className='px-2 py-0.5 rounded-full bg-slate-950 text-orange-400 text-xs'>{totalDishesCount}</span><span>Ver Carrito · ${estimatedTotalUyu}</span></button>)}{cartOpen&&(<div className='fixed inset-0 z-50 bg-slate-950/90 p-4 flex items-center justify-center'><div className='w-full max-w-lg rounded-2xl md:rounded-3xl bg-slate-900 border border-slate-700 p-6 space-y-4 max-h-[85vh] overflow-y-auto'><div className='flex justify-between items-center'><h3 className='text-xl font-black text-white'>Tu Comanda ({totalDishesCount})</h3><button onClick={()=>setCartOpen(false)} className='text-slate-400'>✕</button></div>{smartCart.map(it=>(<div key={it.cartKey} className='p-3 rounded-2xl bg-slate-950 border border-slate-800 flex justify-between gap-2'><div><p className='font-bold text-white'>{it.qty}x {it.menu.title}</p><p className='text-xs text-slate-400'>{[it.protein,...(it.condiments||[]),...(it.extras||[])].filter(Boolean).join(' · ')||'Clásico'}</p><p className='text-xs font-black text-orange-400'>${it.unitTotalUyu*it.qty} UYU</p></div><div className='flex items-center gap-1'><button onClick={()=>updateCartLineQty(it.cartKey,-1)} className='px-2.5 py-1 rounded bg-slate-800 text-white'>-</button><button onClick={()=>updateCartLineQty(it.cartKey,1)} className='px-2.5 py-1 rounded bg-orange-500 text-slate-950 font-black'>+</button></div></div>))}<div className='border-t border-slate-800 pt-3 flex items-center justify-between font-black text-white'><span>Total Comanda:</span><span className='text-orange-400 text-lg'>${estimatedTotalUyu} UYU</span></div><button type='button' onClick={()=>{localStorage.setItem('sabor_goo_cart',JSON.stringify(smartCart.map(x=>({menu_id:x.menu.id,id:x.menu.id,title:x.menu.title,qty:x.qty,unit_price:x.unitTotalUyu,price_uyu:x.unitTotalUyu,protein:x.protein,condiments:x.condiments,extras:x.extras}))));window.location.href='/checkout';}} className='w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black'>Continuar con el pedido →</button></div></div>)}
     </main>
   );
 }
+
 
 
